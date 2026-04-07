@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Ficha Médica</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f4f4f4;
+        padding: 20px;
+    }
+    .container {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        max-width: 600px;
+        margin: auto;
+        box-shadow: 0 0 10px rgba(0,0,0,0.2);
+    }
+    h2 {
+        text-align: center;
+    }
+    input, select, textarea {
+        width: 100%;
+        padding: 8px;
+        margin: 5px 0 15px;
+    }
+    button {
+        padding: 10px;
+        margin: 5px;
+        cursor: pointer;
+    }
+    .result {
+        margin-top: 15px;
+        background: #eee;
+        padding: 10px;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Ficha Médica</h2>
+
+    <form id="formulario">
+        <label>RUT:</label>
+        <input type="text" id="rut" required>
+
+        <label>Nombres:</label>
+        <input type="text" id="nombres" required>
+
+        <label>Apellidos:</label>
+        <input type="text" id="apellidos" required>
+
+        <label>Dirección:</label>
+        <input type="text" id="direccion" required>
+
+        <label>Ciudad:</label>
+        <input type="text" id="ciudad" required>
+
+        <label>Teléfono:</label>
+        <input type="tel" id="telefono" required>
+
+        <label>Email:</label>
+        <input type="email" id="email" required>
+
+        <label>Fecha de Nacimiento:</label>
+        <input type="date" id="fecha" required>
+
+        <label>Estado Civil:</label>
+        <select id="estado" required>
+            <option value="">Seleccione</option>
+            <option>Soltero</option>
+            <option>Casado</option>
+            <option>Divorciado</option>
+        </select>
+
+        <label>Comentarios:</label>
+        <textarea id="comentarios"></textarea>
+
+        <button type="button" onclick="guardar()">Guardar</button>
+        <button type="button" onclick="limpiar()">Limpiar</button>
+        <button type="button" onclick="cerrarApp()">Cerrar</button>
+    </form>
+
+    <hr>
+
+    <h3>Buscar por Apellido</h3>
+    <input type="text" id="buscarApellido" placeholder="Ingrese apellido">
+    <button onclick="buscar()">Buscar</button>
+
+    <div class="result" id="resultado"></div>
+</div>
+
+<script>
+let registros = [];
+
+// Validar RUT (simplificado)
+function validarRut(rut) {
+    return rut.includes("-") && rut.length >= 9;
+}
+
+// Guardar datos
+function guardar() {
+    let rut = document.getElementById("rut").value.trim();
+    let nombres = document.getElementById("nombres").value.trim();
+    let apellidos = document.getElementById("apellidos").value.trim();
+    let direccion = document.getElementById("direccion").value.trim();
+    let ciudad = document.getElementById("ciudad").value.trim();
+    let telefono = document.getElementById("telefono").value.trim();
+    let email = document.getElementById("email").value.trim();
+    let fecha = document.getElementById("fecha").value;
+    let estado = document.getElementById("estado").value;
+
+    // Validaciones
+    if (!validarRut(rut)) {
+        alert("RUT inválido");
+        return;
+    }
+
+    if (!email.includes("@") || !email.includes(".")) {
+        alert("Email inválido");
+        return;
+    }
+
+    if (!rut || !nombres || !apellidos || !direccion || !ciudad || !telefono || !email || !fecha || !estado) {
+        alert("Todos los campos son obligatorios");
+        return;
+    }
+
+    let existente = registros.find(r => r.rut === rut);
+
+    if (existente) {
+        let confirmar = confirm("El registro ya existe. ¿Desea sobrescribir?");
+        if (!confirmar) return;
+
+        Object.assign(existente, {rut, nombres, apellidos, direccion, ciudad, telefono, email, fecha, estado});
+    } else {
+        registros.push({rut, nombres, apellidos, direccion, ciudad, telefono, email, fecha, estado});
+    }
+
+    alert("Registro guardado correctamente");
+    limpiar();
+}
+
+// Limpiar formulario
+function limpiar() {
+    document.getElementById("formulario").reset();
+}
+
+// Cerrar app (simulado)
+function cerrarApp() {
+    alert("Aplicación cerrada");
+    window.close();
+}
+
+// Buscar por apellido
+function buscar() {
+    let apellido = document.getElementById("buscarApellido").value.toLowerCase();
+    let resultado = document.getElementById("resultado");
+
+    let encontrados = registros.filter(r => r.apellidos.toLowerCase().includes(apellido));
+
+    if (encontrados.length === 0) {
+        resultado.innerHTML = "No se encontraron resultados";
+        return;
+    }
+
+    resultado.innerHTML = encontrados.map(r =>
+        `<p><strong>${r.nombres} ${r.apellidos}</strong> - ${r.rut}</p>`
+    ).join("");
+}
+</script>
+
+</body>
+</html>
